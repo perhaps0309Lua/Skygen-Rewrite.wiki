@@ -1,116 +1,125 @@
-# Welcome to the SkyGen Wiki!
+Overview
+This guide is intended for developers who wish to customize or extend the Minecraft addon. It provides a detailed breakdown of the file structure, functions, and components used in the project. Every key component, function, and script is documented with references to their respective locations within the project.
 
-![SkyGen Logo](https://your-image-link-here)  <!-- Add a link to your project's logo or relevant image -->
+File Structure
+The project is organized into the following directories and files:
 
-SkyGen is an advanced Minecraft Bedrock Edition addon designed to enhance the Skyblock experience by introducing custom generators, unique enchantments, and automated systems. This wiki serves as the comprehensive guide for everything related to SkyGen, including installation instructions, feature overviews, and development notes.
+scripts/: The primary directory containing all the logic and event handling scripts.
+main.ts: The entry point of the addon where global variables and main event subscriptions are defined.
+events/: Contains scripts that handle Minecraft events.
+afterEvents/: Handles events that occur after a specific action (e.g., player break block, player join).
+beforeEvents/: Handles events that occur before a specific action (e.g., chat send, item use).
+libraries/: Contains utility scripts and data management functions.
+admin/: Handles administrative actions and menus.
+data/: Manages data related to players, items, and the world.
+enchantments/: Manages custom enchantments.
+chatFormat.ts: Handles chat formatting functions.
+commands.ts: Handles all custom commands within the addon.
+Detailed Breakdown of Scripts
+1. scripts/main.ts
+Purpose: Entry point of the addon, initializing global variables and subscribing to key events.
+Key Variables:
+playersData: Stores player-specific data using the PlayerData class.
+allPlayers: Retrieves all players in the world at the start.
+Event Subscriptions:
+Player Interactions: playerInteractWithEntity, playerInteractWithBlock
+Player Lifecycle: playerSpawn, playerLeave, playerJoin
+Block Events: playerBreakBlock
+Chat Events: chatSend
+Item Use: itemUse
+2. scripts/commands.ts
+Purpose: Contains all custom commands available in the addon.
+Key Functions:
+Command Handlers:
+help(event, args): Displays the help menu.
+report(event, args): Handles player report commands.
+punish(event, args): Restricts player actions.
+unpunish(event, args): Lifts restrictions on a player.
+plot(event, args): Creates a plot for the player.
+addPerm(event, args): Adds permissions for another player to interact with the plot.
+removePerm(event, args): Removes permissions for a player.
+resetPlots(event, args): Resets all plots.
+Utility Functions:
+invalidPermissions(event): Sends an error message when a player lacks the necessary permissions.
+setPlotArea(event, args): Sets the plot area for the world.
+3. scripts/libraries/data/generators/generatorData.ts
+Purpose: Manages data related to block generators.
+Key Variables:
+validBlockTypes: Defines valid blocks that can be generated, categorized by tool type.
+toolTypes: Maps tools to their respective categories (e.g., pickaxes, axes).
+4. scripts/libraries/data/item/ItemData.ts
+Purpose: Handles item-specific data and operations.
+Class: ItemData
+Methods:
+getDynamicProperty(key): Retrieves dynamic properties of an item.
+setDynamicProperty(key, value): Sets dynamic properties on an item.
+getLore(), setLore(lore): Manages item lore.
+addEnchantment(enchantment): Adds custom enchantments to an item.
+updateLore(): Updates the lore of the item based on its current properties.
+5. scripts/libraries/chatFormat.ts
+Purpose: Handles formatting for in-game chat messages.
+Key Functions:
+removeFormat(str): Strips Minecraft formatting codes from a string.
+chatSuccess(player, message): Sends a success message to a player.
+chatWarn(player, message): Sends a warning message to a player.
+chatError(player, message): Sends an error message to a player.
+chatServer(player, message): Sends a server-branded message.
+6. scripts/libraries/data/world/worldData.ts
+Purpose: Manages data related to the world.
+World Data Handler: Contains functions to get, set, and delete world data properties.
+get(key, world): Retrieves a property from the world.
+set(key, value, world): Sets a property on the world.
+has(key, world): Checks if a property exists.
+delete(key, world): Deletes a property.
+7. scripts/events/afterEvents/playerBreakBlock.ts
+Purpose: Handles events that occur after a player breaks a block.
+Key Functions:
+telekinesisAfterBreak(event): Manages the custom behavior when a block is broken, including applying enchantments and effects.
+Integration:
+References toolTypes and validBlockTypes from generatorData.ts to determine block drops.
+8. scripts/libraries/enchantments/enchantmentHandler.ts
+Purpose: Handles custom enchantment logic.
+Key Variables:
+enchantments: Stores data about all available custom enchantments.
+enchantmentTitles: Maps enchantment names to their display titles.
+Key Functions:
+handleEnchantmentMenu(player, playerItem, playerSlot): Opens the custom enchantment menu.
+openEnchantmentMenu(player): Opens the enchantment menu for a player.
+9. scripts/events/afterEvents/playerJoin.ts
+Purpose: Handles events that occur after a player joins the game.
+Key Functions:
+handlePlayerJoin(event): Manages the player's first join experience, sending messages and setting default inventory items.
+10. scripts/libraries/admin/adminMenuHandler.ts
+Purpose: Handles the admin menu and actions.
+Key Functions:
+handleAdminMenu(player): Displays the admin menu to the player.
+openBaseMenu(player, commandRan): Opens the menu for a specific admin action.
+11. scripts/libraries/admin/adminActions/moderationActions.ts
+Purpose: Contains actions related to player moderation.
+Key Functions:
+warn(player, targetPlayer): Warns a player.
+kick(player, targetPlayer): Kicks a player from the server.
+ban(player, targetPlayer): Bans a player from the server.
+unban(player, targetPlayer): Unbans a player.
+12. scripts/events/beforeEvents/chatSend.ts
+Purpose: Handles chat-related events before they are sent.
+Key Functions:
+chatSend(event): Processes chat messages, applying rank colors and handling commands.
+13. scripts/events/beforeEvents/ItemUseOn.ts
+Purpose: Handles events that occur before an item is used on a block.
+Key Functions:
+handleAdminStick(event): Opens the admin menu if the player uses the admin stick.
+14. scripts/libraries/data/player/playerData.ts
+Purpose: Manages player-specific data, such as ranks and effects.
+Class: PlayerData
+Methods:
+getRanks(): Retrieves the player's ranks.
+addRank(rankName): Adds a rank to the player.
+removeRank(rankName): Removes a rank from the player.
+getEffects(): Retrieves all active effects on the player.
+addEffect(effectName, effectData): Adds a custom effect to the player.
+removeEffect(effectName): Removes an effect from the player.
+Conclusion
+This guide provides a comprehensive overview of the structure and functionality of the Minecraft addon. Each script and component is detailed to aid developers in understanding and extending the project. For further customization or integration, developers can refer to the relevant sections in this guide to locate and modify specific features or behaviors within the addon.
 
-## Table of Contents-**[Introduction](#introduction)**-**[Installation Guide](#installation-guide)**-**[Features](#features)**  - [Custom Generators](#custom-generators)
-  - [Enchantments](#enchantments)
-  - [Auto Miners](#auto-miners)
-  - [Warps and Commands](#warps-and-commands)
--**[User Guide](#user-guide)**  - [Getting Started](#getting-started)
-  - [Using Generators](#using-generators)
-  - [Managing Enchantments](#managing-enchantments)
-  - [Setting Up Warps](#setting-up-warps)
--**[Development](#development)**  - [Contributing](#contributing)
-  - [Changelog](#changelog)
--**[FAQ](#faq)**-**[Support](#support)**-**[Community](#community)**
-
----
-
-## Introduction
-
-SkyGen is crafted to provide players with a rich and automated experience in the Skyblock game mode. With SkyGen, you can automate resource generation, manage advanced enchantments, and streamline many aspects of your gameplay. This wiki will guide you through all aspects of using and contributing to SkyGen.
-
-## Installation Guide
-
-Learn how to install SkyGen in your Minecraft Bedrock Edition game:
-
-1.**Download the Addon**: Head over to the [Releases](https://github.com/yourusername/skygen/releases) page and download the latest version of SkyGen.
-2.**Install the Addon**: Follow the step-by-step instructions in the [Installation Guide](installation-guide) to add SkyGen to your Minecraft world.
-3.**Activate the Behavior and Resource Packs**: Ensure that both the behavior and resource packs are activated in your world settings.
-
-For detailed instructions, visit the [Installation Guide](installation-guide).
-
-## Features### Custom Generators
-
-SkyGen introduces a variety of custom generators that automatically produce resources for you. These generators can be upgraded and customized to suit your needs.
-
--**Types of Generators**: Coal, Iron, Gold, and more!
--**Upgrades**: Increase speed, output, and more with the upgrade system.
-
-Learn more in the [Custom Generators](custom-generators) section.
-
-### Enchantments
-
-SkyGen features a robust custom enchantment system that offers unique and powerful enchantments for tools and armor.
-
--**Enchantments**: Discover new enchantments like *Fortune II*, *Purification*, and *Blast Mining*.
--**Rarities and Pricing**: Enchantments are categorized by rarity and have corresponding costs.
-
-Explore the full list in the [Enchantments](enchantments) section.
-
-### Auto Miners
-
-Automate resource collection with Auto Miners. These powerful tools will mine blocks and collect resources while you focus on other tasks.
-
--**Setup**: Learn how to set up and manage Auto Miners.
--**Customization**: Tailor the speed, range, and efficiency of your Auto Miners.
-
-Get started with the [Auto Miners](auto-miners) guide.
-
-### Warps and Commands
-
-SkyGen provides an easy-to-use warp and command system to improve navigation and control within your Minecraft world.
-
--**Warps**: Set and manage warp points for quick travel.
--**Commands**: Access a suite of custom commands to streamline your gameplay.
-
-Check out the [Warps and Commands](warps-and-commands) section for more details.
-
-## User Guide### Getting Started
-
-New to SkyGen? Our [Getting Started](getting-started) guide will walk you through the basics of setting up and using the addon in your Minecraft world.
-
-### Using Generators
-
-Maximize your resource generation by understanding how to effectively use and upgrade generators. Visit the [Using Generators](using-generators) section to learn more.
-
-### Managing Enchantments
-
-Customize your tools and armor with powerful enchantments. Learn how in the [Managing Enchantments](managing-enchantments) section.
-
-### Setting Up Warps
-
-Quickly move around your world by setting up warp points. Find out how in the [Setting Up Warps](setting-up-warps) guide.
-
-## Development
-
-SkyGen is an open-source project, and we welcome contributions from the community. Whether you're a developer, artist, or enthusiast, your input is valuable.
-
-### Contributing
-
-Want to contribute to SkyGen? Check out our [Contributing](contributing) guide for more information on how to get involved.
-
-### Changelog
-
-Stay up to date with the latest changes and updates to SkyGen by visiting the [Changelog](changelog).
-
-## FAQ
-
-Have questions? Check out the [FAQ](faq) section for answers to common questions about SkyGen.
-
-## Support
-
-Need help? Visit our [Support](support) page for assistance, or join the community discussions to get help from other players.
-
-## Community
-
-Join the SkyGen community! Participate in discussions, share your ideas, and connect with other players.
-
--**[GitHub Discussions](https://github.com/yourusername/skygen/discussions)**: Engage with the community and the developers.
--**[Feature Requests](https://github.com/yourusername/skygen/issues/new?template=feature_request.md)**: Suggest new features or improvements.
-
----
-
-Thank you for using SkyGen! We hope this wiki helps you get the most out of your Minecraft experience.
+This documentation should serve as a solid foundation for anyone looking to dive deep into customizing or extending the functionality of the Minecraft addon. If more details or additional sections are required, feel free to ask!
